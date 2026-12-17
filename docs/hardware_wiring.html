@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Sorting Belt - Hardware Wiring</title>
+<style>
+  :root { --bg:#fafafa; --fg:#1b1b1f; --muted:#5c5c66; --card:#fff; --line:#d9d9e0; --red:#d32f2f; --blue:#1565c0; --warn:#fff4e5; --warnb:#f0a030; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16161a; --fg:#ececf1; --muted:#a0a0ab; --card:#1f1f25; --line:#34343d; --warn:#2b2315; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { margin:0 0 4px; font-size: 1.7rem; }
+  h2 { margin: 36px 0 10px; font-size: 1.25rem; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  p.sub { color:var(--muted); margin-top:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; }
+  table { border-collapse: collapse; width:100%; min-width:520px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:.85rem; text-transform:uppercase; letter-spacing:.03em; }
+  code { background:rgba(127,127,127,.15); padding:1px 5px; border-radius:4px; font-size:.92em; }
+  .warn { background:var(--warn); border-left:4px solid var(--warnb); padding:10px 14px; border-radius:6px; margin:12px 0; }
+  .legend span { display:inline-block; margin-right:16px; }
+  .dot { display:inline-block; width:22px; height:4px; vertical-align:middle; margin-right:6px; border-radius:2px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { fill: currentColor; font: 12px system-ui, sans-serif; }
+  svg .box { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+  svg .title { font-weight:700; font-size:13px; }
+  svg .small { font-size:10.5px; opacity:.75; }
+  ol li, ul li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Color Sorting Belt - Hardware Wiring</h1>
+<p class="sub">ESP32 controller + ESP32-CAM + L298N + DC motor + servo + HC-SR04, powered from two separate 3-cell battery banks.</p>
+
+<h2>1. How it works</h2>
+<div class="card">
+<ol>
+  <li>The belt runs continuously.</li>
+  <li>The ultrasonic sensor (mounted under the ESP32-CAM, at the capture position) detects an object and the ESP32 <b>stops the belt immediately</b>.</li>
+  <li>The belt stays stopped while the ESP32 sends <code>C</code> to the camera over Wi-Fi and receives <code>R</code> / <code>G</code> / <code>B</code> / <code>U</code>.</li>
+  <li>The ESP32 moves the servo to the angle for that color, returns it home, then <b>starts the belt again</b>.</li>
+</ol>
+</div>
+
+<h2>2. Wiring diagram</h2>
+<div class="card">
+<div class="legend">
+  <span><i class="dot" style="background:#d32f2f"></i>Power (+)</span>
+  <span><i class="dot" style="background:#555"></i>USB power</span>
+  <span><i class="dot" style="background:#1565c0"></i>Signal</span>
+  <span><i class="dot" style="background:repeating-linear-gradient(90deg,#2e7d32 0 5px,transparent 5px 9px)"></i>Wi-Fi (TCP :5000)</span>
+</div>
+<svg viewBox="0 0 980 660" role="img" aria-label="Wiring diagram">
+
+  <!-- ===== Bank A ===== -->
+  <text class="title" x="20" y="28">Bank A - motor power (3 cells)</text>
+  <rect class="box" x="20"  y="45" width="110" height="60" rx="6"/><text x="75" y="72" text-anchor="middle">3x cells</text><text class="small" x="75" y="90" text-anchor="middle">Bank A (~11.1 V)</text>
+  <rect class="box" x="160" y="45" width="70"  height="60" rx="6"/><text x="195" y="80" text-anchor="middle">Fuse</text>
+  <rect class="box" x="260" y="45" width="70"  height="60" rx="6"/><text x="295" y="80" text-anchor="middle">Switch</text>
+  <rect class="box" x="360" y="45" width="90"  height="60" rx="6"/><text x="405" y="72" text-anchor="middle">Buck</text><text class="small" x="405" y="90" text-anchor="middle">converter A</text>
+  <line x1="130" y1="75" x2="160" y2="75" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="230" y1="75" x2="260" y2="75" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="330" y1="75" x2="360" y2="75" stroke="#d32f2f" stroke-width="3"/>
+
+  <!-- L298N -->
+  <rect class="box" x="520" y="30" width="170" height="150" rx="6"/>
+  <text class="title" x="605" y="52" text-anchor="middle">L298N driver</text>
+  <text class="small" x="605" y="72" text-anchor="middle">12V / GND  (motor supply)</text>
+  <text class="small" x="605" y="92" text-anchor="middle">ENA, IN1, IN2  (from ESP32)</text>
+  <text class="small" x="605" y="112" text-anchor="middle">OUT1, OUT2  (to motor)</text>
+  <line x1="450" y1="75" x2="520" y2="75" stroke="#d32f2f" stroke-width="3"/>
+  <text class="small" x="485" y="68" text-anchor="middle">12V</text>
+
+  <!-- Motor -->
+  <rect class="box" x="770" y="55" width="110" height="60" rx="30"/>
+  <text x="825" y="82" text-anchor="middle">DC motor</text><text class="small" x="825" y="98" text-anchor="middle">belt drive</text>
+  <line x1="690" y1="85" x2="770" y2="85" stroke="#d32f2f" stroke-width="3"/>
+  <text class="small" x="730" y="78" text-anchor="middle">OUT1/OUT2</text>
+
+  <!-- ===== Bank B ===== -->
+  <text class="title" x="20" y="268">Bank B - logic power (3 cells)</text>
+  <rect class="box" x="20"  y="285" width="110" height="60" rx="6"/><text x="75" y="312" text-anchor="middle">3x cells</text><text class="small" x="75" y="330" text-anchor="middle">Bank B (~11.1 V)</text>
+  <rect class="box" x="160" y="285" width="70"  height="60" rx="6"/><text x="195" y="320" text-anchor="middle">Fuse</text>
+  <rect class="box" x="260" y="285" width="70"  height="60" rx="6"/><text x="295" y="320" text-anchor="middle">Switch</text>
+  <rect class="box" x="360" y="270" width="110" height="130" rx="6"/>
+  <text class="title" x="415" y="292" text-anchor="middle">Buck 5 V</text>
+  <text class="small" x="415" y="312" text-anchor="middle">USB 1</text>
+  <text class="small" x="415" y="332" text-anchor="middle">USB 2</text>
+  <text class="small" x="415" y="352" text-anchor="middle">5V rail (out)</text>
+  <line x1="130" y1="315" x2="160" y2="315" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="230" y1="315" x2="260" y2="315" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="330" y1="315" x2="360" y2="315" stroke="#d32f2f" stroke-width="3"/>
+
+  <!-- ESP32 controller -->
+  <rect class="box" x="580" y="250" width="170" height="210" rx="6"/>
+  <text class="title" x="665" y="272" text-anchor="middle">ESP32 controller</text>
+  <text class="small" x="665" y="294" text-anchor="middle">GPIO25 -&gt; ENA</text>
+  <text class="small" x="665" y="310" text-anchor="middle">GPIO26 -&gt; IN1</text>
+  <text class="small" x="665" y="326" text-anchor="middle">GPIO27 -&gt; IN2</text>
+  <text class="small" x="665" y="352" text-anchor="middle">GPIO18 -&gt; servo signal</text>
+  <text class="small" x="665" y="378" text-anchor="middle">GPIO17 -&gt; TRIG</text>
+  <text class="small" x="665" y="394" text-anchor="middle">GPIO16 &lt;- ECHO (divider)</text>
+  <text class="small" x="665" y="420" text-anchor="middle">Wi-Fi AP "Belt_ESP32"</text>
+  <text class="small" x="665" y="446" text-anchor="middle">powered via USB 1</text>
+  <line x1="470" y1="320" x2="580" y2="320" stroke="#555" stroke-width="3"/>
+  <text class="small" x="525" y="313" text-anchor="middle">USB 1</text>
+
+  <!-- ESP32 signals to L298N (up) -->
+  <polyline points="665,250 665,215 570,215 570,180" fill="none" stroke="#1565c0" stroke-width="2"/>
+  <text class="small" x="620" y="209" text-anchor="middle">ENA / IN1 / IN2</text>
+
+  <!-- ESP32-CAM -->
+  <rect class="box" x="580" y="530" width="170" height="90" rx="6"/>
+  <text class="title" x="665" y="556" text-anchor="middle">ESP32-CAM</text>
+  <text class="small" x="665" y="576" text-anchor="middle">power only (USB 2)</text>
+  <text class="small" x="665" y="592" text-anchor="middle">Wi-Fi client -&gt; 192.168.4.1:5000</text>
+  <polyline points="415,400 415,575 580,575" fill="none" stroke="#555" stroke-width="3"/>
+  <text class="small" x="500" y="568" text-anchor="middle">USB 2</text>
+  <line x1="665" y1="460" x2="665" y2="530" stroke="#2e7d32" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <text class="small" x="705" y="498">Wi-Fi</text>
+
+  <!-- 5V rail -->
+  <polyline points="470,380 800,380" fill="none" stroke="#d32f2f" stroke-width="3" opacity="0"/>
+  <polyline points="440,400 440,640 850,640 850,520" fill="none" stroke="#d32f2f" stroke-width="3"/>
+  <text class="small" x="640" y="656" text-anchor="middle">5 V rail from Buck B (servo + HC-SR04 power)</text>
+
+  <!-- Servo -->
+  <rect class="box" x="810" y="250" width="150" height="80" rx="6"/>
+  <text class="title" x="885" y="274" text-anchor="middle">Servo</text>
+  <text class="small" x="885" y="294" text-anchor="middle">red = 5V rail</text>
+  <text class="small" x="885" y="310" text-anchor="middle">brown = GND, signal = GPIO18</text>
+  <line x1="750" y1="290" x2="810" y2="290" stroke="#1565c0" stroke-width="2"/>
+  <line x1="885" y1="330" x2="885" y2="640" stroke="#d32f2f" stroke-width="2.5" opacity="0"/>
+
+  <!-- HC-SR04 -->
+  <rect class="box" x="810" y="380" width="150" height="140" rx="6"/>
+  <text class="title" x="885" y="404" text-anchor="middle">HC-SR04</text>
+  <text class="small" x="885" y="426" text-anchor="middle">VCC = 5V rail</text>
+  <text class="small" x="885" y="442" text-anchor="middle">GND = common GND</text>
+  <text class="small" x="885" y="458" text-anchor="middle">TRIG = GPIO17</text>
+  <text class="small" x="885" y="474" text-anchor="middle">ECHO -&gt; divider -&gt; GPIO16</text>
+  <text class="small" x="885" y="498" text-anchor="middle">mounted under ESP32-CAM</text>
+  <line x1="750" y1="385" x2="810" y2="385" stroke="#1565c0" stroke-width="2"/>
+  <line x1="750" y1="400" x2="810" y2="400" stroke="#1565c0" stroke-width="2"/>
+  <line x1="850" y1="520" x2="850" y2="520" stroke="#d32f2f"/>
+
+  <!-- GND note -->
+  <rect x="20" y="430" width="300" height="70" rx="6" fill="none" stroke="#777" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="title" x="170" y="456" text-anchor="middle">COMMON GND</text>
+  <text class="small" x="170" y="474" text-anchor="middle">Bank A - Bank B - L298N - ESP32 -</text>
+  <text class="small" x="170" y="490" text-anchor="middle">servo - HC-SR04 all tied together</text>
+</svg>
+</div>
+
+<div class="warn"><b>Do NOT connect the positive (+) of Bank A to the positive (+) of Bank B.</b> Only the grounds (-) are shared. Joining both positives can cause a large equalizing current between the banks and overheat or damage the cells.</div>
+
+<h2>3. Power chain</h2>
+<div class="card">
+<table>
+<tr><th>Bank</th><th>Chain</th><th>Feeds</th></tr>
+<tr><td>A (3 cells)</td><td>Cells &rarr; Fuse &rarr; Switch &rarr; Buck converter</td><td>L298N <code>12V</code> + <code>GND</code> (motor power only)</td></tr>
+<tr><td>B (3 cells)</td><td>Cells &rarr; Fuse &rarr; Switch &rarr; Buck 5 V (2x USB + 5V rail)</td><td>USB 1 &rarr; ESP32 controller, USB 2 &rarr; ESP32-CAM, 5V rail &rarr; servo + HC-SR04</td></tr>
+</table>
+</div>
+<div class="warn"><b>Buck setting for Bank A:</b> a buck converter can only lower the voltage. 3 cells give about 11.1 V nominal (12.6 V full, ~9 V empty), so set the output to roughly 9 V. The L298N drops about 2 V, so the motor gets ~7 V. If you need the full 11 V, remove the buck on bank A.</div>
+
+<h2>4. Pin map</h2>
+<div class="card">
+<table>
+<tr><th>From</th><th>To</th><th>Type</th><th>Notes</th></tr>
+<tr><td>ESP32 <code>GPIO25</code></td><td>L298N <code>ENA</code></td><td>PWM signal</td><td>Remove the ENA jumper. Belt speed.</td></tr>
+<tr><td>ESP32 <code>GPIO26</code></td><td>L298N <code>IN1</code></td><td>Signal</td><td>Direction</td></tr>
+<tr><td>ESP32 <code>GPIO27</code></td><td>L298N <code>IN2</code></td><td>Signal</td><td>Direction</td></tr>
+<tr><td>ESP32 <code>GPIO18</code></td><td>Servo signal wire</td><td>PWM signal</td><td>50 Hz</td></tr>
+<tr><td>ESP32 <code>GPIO17</code></td><td>HC-SR04 <code>TRIG</code></td><td>Signal</td><td>3.3 V is enough for TRIG</td></tr>
+<tr><td>HC-SR04 <code>ECHO</code></td><td>ESP32 <code>GPIO16</code></td><td>Signal</td><td><b>Through a voltage divider</b> (see below)</td></tr>
+<tr><td>Buck B 5V rail</td><td>Servo red wire</td><td>Power</td><td>Not from the ESP32 pins, not from a PC USB</td></tr>
+<tr><td>Buck B 5V rail</td><td>HC-SR04 <code>VCC</code></td><td>Power</td><td></td></tr>
+<tr><td>Common GND</td><td>Servo brown/black, HC-SR04 <code>GND</code>, L298N <code>GND</code>, ESP32 <code>GND</code></td><td>Ground</td><td>Must all meet at one point</td></tr>
+<tr><td>L298N <code>OUT1</code>/<code>OUT2</code></td><td>DC motor</td><td>Power</td><td>Swap the wires if the belt runs backwards</td></tr>
+</table>
+</div>
+
+<h2>5. HC-SR04 ECHO voltage divider</h2>
+<div class="card">
+<p>The HC-SR04 echo pin outputs 5 V, but the ESP32 inputs are 3.3 V only.</p>
+<pre><code>ECHO ----[ 1 kΩ ]----+---- GPIO16
+                      |
+                   [ 2 kΩ ]
+                      |
+                     GND</code></pre>
+</div>
+
+<h2>6. L298N notes</h2>
+<div class="card">
+<ul>
+  <li>The L298N only gets <code>12V</code> and <code>GND</code> from Bank A. The ESP32 connects only to <code>ENA</code>, <code>IN1</code>, <code>IN2</code> (signals), plus the common GND.</li>
+  <li>Do not power the servo or the ESP32 from the L298N <code>5V</code> pin.</li>
+</ul>
+</div>
+
+<h2>7. Wi-Fi link</h2>
+<div class="card">
+<ul>
+  <li>The controller ESP32 creates the access point <code>Belt_ESP32</code> (password <code>12345678</code>) at <code>192.168.4.1</code>.</li>
+  <li>The ESP32-CAM connects as a client to <code>192.168.4.1:5000</code>. It has no wires other than power.</li>
+  <li>Protocol: controller sends <code>C</code>; camera replies <code>R</code>, <code>G</code>, <code>B</code> or <code>U</code> (unknown).</li>
+</ul>
+</div>
+
+<h2>8. Files</h2>
+<div class="card">
+<table>
+<tr><th>File</th><th>Runs on</th><th>Purpose</th></tr>
+<tr><td><code>belt_controller.ino</code></td><td>ESP32 controller</td><td>Belt, ultrasonic, servo, Wi-Fi server</td></tr>
+<tr><td><code>color_sorter_wifi.ino</code></td><td>ESP32-CAM</td><td>Color detection, Wi-Fi client</td></tr>
+</table>
+</div>
+
+</main>
+</body>
+</html>

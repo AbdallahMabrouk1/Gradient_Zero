@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 660" width="980" height="660" role="img" aria-label="Wiring diagram"><style>text{fill:#1b1b1f;font:12px system-ui,Segoe UI,Arial,sans-serif}.box{fill:#ffffff;stroke:#c9ccd6;stroke-width:1.5}.title{font-weight:700;font-size:13px}.small{font-size:10.5px;opacity:.75}</style><rect width="980" height="660" rx="14" fill="#f7f8fc"/>
+
+  <!-- ===== Bank A ===== -->
+  <text class="title" x="20" y="28">Bank A - motor power (3 cells)</text>
+  <rect class="box" x="20"  y="45" width="110" height="60" rx="6"/><text x="75" y="72" text-anchor="middle">3x cells</text><text class="small" x="75" y="90" text-anchor="middle">Bank A (~11.1 V)</text>
+  <rect class="box" x="160" y="45" width="70"  height="60" rx="6"/><text x="195" y="80" text-anchor="middle">Fuse</text>
+  <rect class="box" x="260" y="45" width="70"  height="60" rx="6"/><text x="295" y="80" text-anchor="middle">Switch</text>
+  <rect class="box" x="360" y="45" width="90"  height="60" rx="6"/><text x="405" y="72" text-anchor="middle">Buck</text><text class="small" x="405" y="90" text-anchor="middle">converter A</text>
+  <line x1="130" y1="75" x2="160" y2="75" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="230" y1="75" x2="260" y2="75" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="330" y1="75" x2="360" y2="75" stroke="#d32f2f" stroke-width="3"/>
+
+  <!-- L298N -->
+  <rect class="box" x="520" y="30" width="170" height="150" rx="6"/>
+  <text class="title" x="605" y="52" text-anchor="middle">L298N driver</text>
+  <text class="small" x="605" y="72" text-anchor="middle">12V / GND  (motor supply)</text>
+  <text class="small" x="605" y="92" text-anchor="middle">ENA, IN1, IN2  (from ESP32)</text>
+  <text class="small" x="605" y="112" text-anchor="middle">OUT1, OUT2  (to motor)</text>
+  <line x1="450" y1="75" x2="520" y2="75" stroke="#d32f2f" stroke-width="3"/>
+  <text class="small" x="485" y="68" text-anchor="middle">12V</text>
+
+  <!-- Motor -->
+  <rect class="box" x="770" y="55" width="110" height="60" rx="30"/>
+  <text x="825" y="82" text-anchor="middle">DC motor</text><text class="small" x="825" y="98" text-anchor="middle">belt drive</text>
+  <line x1="690" y1="85" x2="770" y2="85" stroke="#d32f2f" stroke-width="3"/>
+  <text class="small" x="730" y="78" text-anchor="middle">OUT1/OUT2</text>
+
+  <!-- ===== Bank B ===== -->
+  <text class="title" x="20" y="268">Bank B - logic power (3 cells)</text>
+  <rect class="box" x="20"  y="285" width="110" height="60" rx="6"/><text x="75" y="312" text-anchor="middle">3x cells</text><text class="small" x="75" y="330" text-anchor="middle">Bank B (~11.1 V)</text>
+  <rect class="box" x="160" y="285" width="70"  height="60" rx="6"/><text x="195" y="320" text-anchor="middle">Fuse</text>
+  <rect class="box" x="260" y="285" width="70"  height="60" rx="6"/><text x="295" y="320" text-anchor="middle">Switch</text>
+  <rect class="box" x="360" y="270" width="110" height="130" rx="6"/>
+  <text class="title" x="415" y="292" text-anchor="middle">Buck 5 V</text>
+  <text class="small" x="415" y="312" text-anchor="middle">USB 1</text>
+  <text class="small" x="415" y="332" text-anchor="middle">USB 2</text>
+  <text class="small" x="415" y="352" text-anchor="middle">5V rail (out)</text>
+  <line x1="130" y1="315" x2="160" y2="315" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="230" y1="315" x2="260" y2="315" stroke="#d32f2f" stroke-width="3"/>
+  <line x1="330" y1="315" x2="360" y2="315" stroke="#d32f2f" stroke-width="3"/>
+
+  <!-- ESP32 controller -->
+  <rect class="box" x="580" y="250" width="170" height="210" rx="6"/>
+  <text class="title" x="665" y="272" text-anchor="middle">ESP32 controller</text>
+  <text class="small" x="665" y="294" text-anchor="middle">GPIO25 -&gt; ENA</text>
+  <text class="small" x="665" y="310" text-anchor="middle">GPIO26 -&gt; IN1</text>
+  <text class="small" x="665" y="326" text-anchor="middle">GPIO27 -&gt; IN2</text>
+  <text class="small" x="665" y="352" text-anchor="middle">GPIO18 -&gt; servo signal</text>
+  <text class="small" x="665" y="378" text-anchor="middle">GPIO17 -&gt; TRIG</text>
+  <text class="small" x="665" y="394" text-anchor="middle">GPIO16 &lt;- ECHO (divider)</text>
+  <text class="small" x="665" y="420" text-anchor="middle">Wi-Fi AP "Belt_ESP32"</text>
+  <text class="small" x="665" y="446" text-anchor="middle">powered via USB 1</text>
+  <line x1="470" y1="320" x2="580" y2="320" stroke="#555" stroke-width="3"/>
+  <text class="small" x="525" y="313" text-anchor="middle">USB 1</text>
+
+  <!-- ESP32 signals to L298N (up) -->
+  <polyline points="665,250 665,215 570,215 570,180" fill="none" stroke="#1565c0" stroke-width="2"/>
+  <text class="small" x="620" y="209" text-anchor="middle">ENA / IN1 / IN2</text>
+
+  <!-- ESP32-CAM -->
+  <rect class="box" x="580" y="530" width="170" height="90" rx="6"/>
+  <text class="title" x="665" y="556" text-anchor="middle">ESP32-CAM</text>
+  <text class="small" x="665" y="576" text-anchor="middle">power only (USB 2)</text>
+  <text class="small" x="665" y="592" text-anchor="middle">Wi-Fi client -&gt; 192.168.4.1:5000</text>
+  <polyline points="415,400 415,575 580,575" fill="none" stroke="#555" stroke-width="3"/>
+  <text class="small" x="500" y="568" text-anchor="middle">USB 2</text>
+  <line x1="665" y1="460" x2="665" y2="530" stroke="#2e7d32" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <text class="small" x="705" y="498">Wi-Fi</text>
+
+  <!-- 5V rail -->
+  <polyline points="470,380 800,380" fill="none" stroke="#d32f2f" stroke-width="3" opacity="0"/>
+  <polyline points="440,400 440,640 850,640 850,520" fill="none" stroke="#d32f2f" stroke-width="3"/>
+  <text class="small" x="640" y="656" text-anchor="middle">5 V rail from Buck B (servo + HC-SR04 power)</text>
+
+  <!-- Servo -->
+  <rect class="box" x="810" y="250" width="150" height="80" rx="6"/>
+  <text class="title" x="885" y="274" text-anchor="middle">Servo</text>
+  <text class="small" x="885" y="294" text-anchor="middle">red = 5V rail</text>
+  <text class="small" x="885" y="310" text-anchor="middle">brown = GND, signal = GPIO18</text>
+  <line x1="750" y1="290" x2="810" y2="290" stroke="#1565c0" stroke-width="2"/>
+  <line x1="885" y1="330" x2="885" y2="640" stroke="#d32f2f" stroke-width="2.5" opacity="0"/>
+
+  <!-- HC-SR04 -->
+  <rect class="box" x="810" y="380" width="150" height="140" rx="6"/>
+  <text class="title" x="885" y="404" text-anchor="middle">HC-SR04</text>
+  <text class="small" x="885" y="426" text-anchor="middle">VCC = 5V rail</text>
+  <text class="small" x="885" y="442" text-anchor="middle">GND = common GND</text>
+  <text class="small" x="885" y="458" text-anchor="middle">TRIG = GPIO17</text>
+  <text class="small" x="885" y="474" text-anchor="middle">ECHO -&gt; divider -&gt; GPIO16</text>
+  <text class="small" x="885" y="498" text-anchor="middle">mounted under ESP32-CAM</text>
+  <line x1="750" y1="385" x2="810" y2="385" stroke="#1565c0" stroke-width="2"/>
+  <line x1="750" y1="400" x2="810" y2="400" stroke="#1565c0" stroke-width="2"/>
+  <line x1="850" y1="520" x2="850" y2="520" stroke="#d32f2f"/>
+
+  <!-- GND note -->
+  <rect x="20" y="430" width="300" height="70" rx="6" fill="none" stroke="#777" stroke-width="2" stroke-dasharray="6 4"/>
+  <text class="title" x="170" y="456" text-anchor="middle">COMMON GND</text>
+  <text class="small" x="170" y="474" text-anchor="middle">Bank A - Bank B - L298N - ESP32 -</text>
+  <text class="small" x="170" y="490" text-anchor="middle">servo - HC-SR04 all tied together</text>
+</svg>
