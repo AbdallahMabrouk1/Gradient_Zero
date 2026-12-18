@@ -1,4 +1,4 @@
-# Color Sorting Belt
+# Color Sorting Belt 
 
 An ESP32-based conveyor belt that detects objects, identifies their color with a camera, and sorts them with a servo. Two ESP32 boards talk over Wi-Fi: one controls the belt, the other does the vision. No OpenCV, no cloud, no external libraries.
 
