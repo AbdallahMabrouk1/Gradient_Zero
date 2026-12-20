@@ -228,4 +228,4 @@ color-sorting-belt/
 
 ## License
 
-Add a license file (for example MIT) before publishing, and put your name and year here.
+This project is licensed under the [MIT License](LICENSE) © 2026 Abdallah Mabrouk.
