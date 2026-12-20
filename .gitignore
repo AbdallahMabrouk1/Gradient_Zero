@@ -1,0 +1,11 @@
+# Arduino / ESP32 build artifacts
+build/
+*.elf
+*.bin
+*.map
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
